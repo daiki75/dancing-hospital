@@ -53,6 +53,13 @@ body {
   background: linear-gradient(155deg, #d7ecff 0%, #ffe6f0 55%, #fff5dd 100%);
   user-select: none;
   -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  touch-action: manipulation;
+  cursor: pointer;
 }
 
 /* PCブラウザ時の背景装飾 */
@@ -70,6 +77,8 @@ body {
   position: relative;
   width: 100%;
   max-width: 480px;
+  height: 100%;
+  height: 100vh;
   height: 100dvh;
   margin: 0 auto;
   overflow: hidden;
@@ -123,6 +132,11 @@ body {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.title-bg * {
   pointer-events: none;
 }
 
@@ -357,12 +371,16 @@ body {
 }
 
 .title-actions {
+  position: relative;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .btn-primary {
+  position: relative;
+  z-index: 10;
   width: 100%;
   border: 2.5px solid #ffffff;
   border-radius: 16px;

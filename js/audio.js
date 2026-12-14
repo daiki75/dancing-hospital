@@ -30,18 +30,27 @@
     }
 
     _initSpeechVoices() {
-      if (!('speechSynthesis' in global)) return;
-      const pickVoice = () => {
-        const voices = global.speechSynthesis.getVoices() || [];
-        // 日本語音声を優先選択
-        this.jaVoice =
-          voices.find((v) => v.lang === 'ja-JP' && /Kyoko|O-Ren|Haruka|Nanami|Google/i.test(v.name)) ||
-          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ja')) ||
-          null;
-      };
-      pickVoice();
-      if (typeof global.speechSynthesis.onvoiceschanged !== 'undefined') {
-        global.speechSynthesis.onvoiceschanged = pickVoice;
+      try {
+        if (!('speechSynthesis' in global) || !global.speechSynthesis) return;
+        const pickVoice = () => {
+          try {
+            if (typeof global.speechSynthesis.getVoices !== 'function') return;
+            const voices = global.speechSynthesis.getVoices() || [];
+            // 日本語音声を優先選択
+            this.jaVoice =
+              voices.find((v) => v && v.lang === 'ja-JP' && /Kyoko|O-Ren|Haruka|Nanami|Google/i.test(v.name || '')) ||
+              voices.find((v) => v && v.lang && v.lang.toLowerCase().startsWith('ja')) ||
+              null;
+          } catch (_) {
+            this.jaVoice = null;
+          }
+        };
+        pickVoice();
+        if (typeof global.speechSynthesis.onvoiceschanged !== 'undefined') {
+          global.speechSynthesis.onvoiceschanged = pickVoice;
+        }
+      } catch (_) {
+        // Brave / WKWebView等でspeechSynthesisが制限されていても続行
       }
     }
 
@@ -70,13 +79,17 @@
         // AudioContext非対応でもゲームは続行
       }
 
-      if (!this.currentAudio) {
-        this.currentAudio = new Audio();
-        this.currentAudio.preload = 'auto';
+      try {
+        if (!this.currentAudio && typeof Audio !== 'undefined') {
+          this.currentAudio = new Audio();
+          this.currentAudio.preload = 'auto';
+        }
+      } catch (_) {
+        this.currentAudio = null;
       }
 
       // Web Speech APIのウォームアップ
-      if ('speechSynthesis' in global && !this.isMuted) {
+      if ('speechSynthesis' in global && global.speechSynthesis && !this.isMuted) {
         try {
           global.speechSynthesis.cancel();
         } catch (_) {}
@@ -120,7 +133,7 @@
           this.currentAudio.onerror = null;
         } catch (_) {}
       }
-      if ('speechSynthesis' in global) {
+      if ('speechSynthesis' in global && global.speechSynthesis) {
         try {
           global.speechSynthesis.cancel();
         } catch (_) {}
@@ -200,7 +213,12 @@
 
       const profile = SPEAKER_VOICE_PROFILE[speaker] || SPEAKER_VOICE_PROFILE.narration;
 
-      if ('speechSynthesis' in global && typeof SpeechSynthesisUtterance !== 'undefined') {
+      if (
+        'speechSynthesis' in global &&
+        global.speechSynthesis &&
+        typeof global.speechSynthesis.speak === 'function' &&
+        typeof SpeechSynthesisUtterance !== 'undefined'
+      ) {
         try {
           const utter = new SpeechSynthesisUtterance(cleanText);
           utter.lang = 'ja-JP';
@@ -321,20 +339,24 @@
 
     _playTone(freq, duration, waveType = 'sine', volume = 0.1, startOffset = 0) {
       if (!this.ctx) return;
-      const now = this.ctx.currentTime + startOffset;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = waveType;
-      osc.frequency.setValueAtTime(freq, now);
+      try {
+        const now = this.ctx.currentTime + startOffset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = waveType;
+        osc.frequency.setValueAtTime(freq, now);
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
 
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (_) {
+        // Web Audio制限環境では無音で続行
+      }
     }
 
     _playSequence(notes, waveType, volume) {

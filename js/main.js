@@ -127,6 +127,7 @@
     speakerBadge: document.getElementById('speaker-badge'),
     btnReplayVoice: document.getElementById('btn-replay-voice'),
     btnBacklog: document.getElementById('btn-backlog'),
+    messageWindow: document.getElementById('message-window'),
     dialogueBody: document.getElementById('dialogue-body'),
     dialogueText: document.getElementById('dialogue-text'),
     nextCaret: document.getElementById('next-caret'),
@@ -703,7 +704,9 @@
   // 7. 1日のゲームループ（朝 → 昼 → 夜 → エンディング）
   // =========================================================
   function startNewGame(muted) {
-    audio.unlock(muted);
+    try {
+      audio.unlock(muted);
+    } catch (_) {}
     state.day = 1;
     state.timeSlot = 'morning';
     state.vital = 100;
@@ -1125,7 +1128,17 @@
     el.screenTitle.hidden = false;
   });
 
-  el.dialogueBody.addEventListener('click', advanceDialogue);
+  // メッセージ枠全体（右下の「タップで次へ」含む）＆ビジュアルエリアのどこをタップしても会話が進むようにする
+  el.messageWindow.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    advanceDialogue();
+  });
+
+  el.visualStage.addEventListener('click', (e) => {
+    if (e.target.closest('button') || e.target.closest('#choice-overlay')) return;
+    advanceDialogue();
+  });
+
   el.dialogueBody.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
