@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e3566" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ダンシング・ホスピタル！ 〜特別病棟の7日間〜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="desktop-backdrop" aria-hidden="true">
+    <div class="backdrop-petals"></div>
+  </div>
+
+  <!-- スマホ縦画面メインフレーム（最大幅480px） -->
+  <div id="app" class="phone-frame" role="application" aria-label="ダンシング・ホスピタル！">
+
+    <!-- =====================================
+         1. タイトル画面
+         ===================================== -->
+    <section id="screen-title" class="screen screen-title is-active" aria-label="タイトル画面">
+      <div class="title-bg">
+        <div class="title-sunburst"></div>
+        <div class="title-ecg-strip" aria-hidden="true">
+          <svg viewBox="0 0 400 48" preserveAspectRatio="none">
+            <polyline class="ecg-line" points="0,24 60,24 72,24 80,8 88,42 96,14 104,24 180,24 192,24 200,6 208,44 216,14 224,24 300,24 312,24 320,8 328,42 336,14 344,24 400,24" />
+          </svg>
+        </div>
+        <!-- ヒロイン3名のシルエットプレビュー -->
+        <div class="title-silhouettes" aria-hidden="true">
+          <div class="silhouette-slot silhouette-rin" id="title-sil-rin"></div>
+          <div class="silhouette-slot silhouette-reika" id="title-sil-reika"></div>
+          <div class="silhouette-slot silhouette-fuwa" id="title-sil-fuwa"></div>
+        </div>
+      </div>
+
+      <div class="title-content">
+        <div class="title-badge-row">
+          <span class="retro-ribbon">ときめき特別病棟ADV</span>
+        </div>
+
+        <header class="title-logo-box">
+          <p class="title-kicker">リズムが止まったら人生終了！？</p>
+          <h1 class="title-logo">
+            <span class="logo-line-1">ダンシング・</span>
+            <span class="logo-line-2">ホスピタル！</span>
+          </h1>
+          <p class="title-sub">〜加藤隆矢と3人のナースの7日間〜</p>
+        </header>
+
+        <div class="title-protagonist-chip">
+          <div class="protagonist-mini-avatar" id="title-hero-avatar"></div>
+          <div class="protagonist-mini-info">
+            <span class="protagonist-name">主人公：加藤 隆矢（体は子ども！？）</span>
+            <span class="protagonist-cond">親しくなるたびに元の“大人の姿”へ戻っていく♪</span>
+          </div>
+        </div>
+
+        <div class="title-notice">
+          <span class="notice-icon" aria-hidden="true">🔊</span>
+          <span>ボイス・効果音が再生されます。マナーモード解除またはイヤホン推奨です。</span>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-start-sound" class="btn-primary btn-start-sound" type="button">
+            <span class="btn-main-label">♪ ゲームスタート（音声ON）</span>
+            <span class="btn-sub-label">タップでボイス＆SEを有効化</span>
+          </button>
+          <button id="btn-start-muted" class="btn-secondary btn-start-muted" type="button">
+            🔇 音声なしで開始
+          </button>
+        </div>
+
+        <footer class="title-footer">
+          <button id="btn-open-howto" class="link-btn" type="button">あそびかた・エンディングヒント</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- =====================================
+         2. メインゲーム画面
+         ===================================== -->
+    <section id="screen-game" class="screen screen-game" aria-label="ゲーム画面" hidden>
+      <!-- 上部ヘッダー（約10%） -->
+      <header class="game-header">
+        <div class="header-left">
+          <div class="day-plate" id="hud-day-plate">
+            <span class="day-label" id="hud-day">Day 1/7</span>
+            <span class="time-badge" id="hud-time">朝</span>
+          </div>
+        </div>
+
+        <div class="header-center">
+          <div class="vital-wrap" aria-label="バイタルゲージ">
+            <div class="vital-top">
+              <span class="vital-label">♥ VITAL</span>
+              <span class="vital-value" id="hud-vital-num">100</span>
+            </div>
+            <div class="vital-bar-track">
+              <div class="vital-bar-fill" id="hud-vital-fill" style="width: 100%;"></div>
+              <div class="vital-pulse-dot" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="supplement-pill" id="hud-supplement" title="残り活力サプリ">
+            <span class="supp-icon" aria-hidden="true">💊</span>
+            <span class="supp-count" id="hud-supp-count">×4</span>
+          </div>
+          <button id="btn-affection" class="hud-icon-btn" type="button" aria-label="好感度を確認">
+            <span aria-hidden="true">💕</span>
+          </button>
+          <button id="btn-mute" class="hud-icon-btn" type="button" aria-label="音量の切り替え">
+            <span id="hud-mute-icon" aria-hidden="true">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ビジュアルエリア（約52%） -->
+      <main id="visual-stage" class="visual-stage time-morning">
+        <!-- 背景レイヤー -->
+        <div id="bg-layer" class="bg-layer"></div>
+
+        <!-- 画面効果レイヤー（ハート・フラッシュ・集中線） -->
+        <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+        <!-- ステータス変動フローティングポップアップ -->
+        <div id="stat-toast-layer" class="stat-toast-layer" aria-live="polite"></div>
+
+        <!-- ヒロイン立ち絵レイヤー -->
+        <div id="character-layer" class="character-layer">
+          <div id="heroine-sprite" class="heroine-sprite" data-heroine="" data-expression="normal"></div>
+        </div>
+
+        <!-- 主人公ちびキャラ＆リズムビートインジケーター（ときメモ風コーナー演出） -->
+        <button id="protagonist-beat-widget" class="protagonist-beat-widget" type="button" title="タップで成長カルテを確認">
+          <div class="beat-avatar" id="hud-hero-avatar"></div>
+          <div class="beat-meta">
+            <span class="beat-tag" id="hud-growth-tag">子ども姿 1/4</span>
+            <div class="beat-bars" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </button>
+
+        <!-- 元の姿へ成長カットイン演出オーバーレイ -->
+        <div id="growth-overlay" class="growth-overlay" hidden aria-hidden="true">
+          <div class="growth-aura"></div>
+          <div class="growth-card">
+            <span class="growth-eyebrow">✨ ときめき回復・成長ステージUP！</span>
+            <div class="growth-avatar-box" id="growth-hero-art"></div>
+            <strong class="growth-title" id="growth-title">少年姿に近づいた！</strong>
+            <p class="growth-desc" id="growth-desc">女の子との絆で、体が少し元の姿に戻ってきた！</p>
+          </div>
+        </div>
+
+        <!-- サプリ投入カットイン演出オーバーレイ -->
+        <div id="cutin-overlay" class="cutin-overlay" hidden aria-hidden="true">
+          <div class="cutin-speedlines"></div>
+          <div class="cutin-band">
+            <div class="cutin-hero" id="cutin-hero-avatar"></div>
+            <div class="cutin-copy">
+              <span class="cutin-sub">VITAL SUPPLEMENT INJECTED!!</span>
+              <strong class="cutin-title">活力サプリ投入！！</strong>
+              <span class="cutin-desc">リズムのキレが最高潮に達した！！</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 選択肢オーバーレイ -->
+        <div id="choice-overlay" class="choice-overlay" hidden role="region" aria-label="選択肢">
+          <div class="choice-panel">
+            <p class="choice-prompt" id="choice-prompt">選択してください</p>
+            <div class="choice-list" id="choice-list"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- メッセージ＆コマンドエリア（約38%） -->
+      <section id="message-area" class="message-area" aria-label="メッセージウィンドウ">
+        <div class="message-window" id="message-window">
+          <div class="speaker-row">
+            <div class="speaker-badge" id="speaker-badge" data-speaker="narration">ナレーション</div>
+            <div class="voice-controls">
+              <button id="btn-replay-voice" class="voice-indicator" type="button" hidden aria-label="ボイスをもう一度再生">
+                <span class="voice-waves" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="voice-label">VOICE</span>
+              </button>
+              <button id="btn-backlog" class="mini-tool-btn" type="button" aria-label="会話履歴を見る">履歴</button>
+            </div>
+          </div>
+
+          <div class="dialogue-body" id="dialogue-body" tabindex="0" role="button" aria-label="タップして次へ進む">
+            <p class="dialogue-text" id="dialogue-text"></p>
+            <span class="next-caret" id="next-caret" aria-hidden="true">▼</span>
+          </div>
+
+          <div class="message-footer">
+            <span class="scene-location" id="scene-location">特別病棟 302号室</span>
+            <span class="tap-hint" id="tap-hint">タップで次へ</span>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =====================================
+         3. リザルト（エンディング）画面
+         ===================================== -->
+    <section id="screen-ending" class="screen screen-ending" aria-label="エンディング画面" hidden>
+      <div class="ending-bg" id="ending-bg"></div>
+      <div class="ending-content">
+        <div class="ending-rank-badge" id="ending-badge">ENDING 1 / 5</div>
+        <h2 class="ending-title" id="ending-title">エンディング名</h2>
+
+        <div class="ending-still-card" id="ending-still-card">
+          <div class="ending-still-art" id="ending-still-art"></div>
+          <p class="ending-quote" id="ending-quote"></p>
+        </div>
+
+        <p class="ending-summary" id="ending-summary"></p>
+
+        <div class="ending-scores">
+          <h3 class="ending-scores-title">最終ステータス ＆ 好感度</h3>
+          <div class="ending-score-list" id="ending-score-list"></div>
+          <div class="ending-stats-row" id="ending-stats-row"></div>
+        </div>
+
+        <div class="ending-actions">
+          <button id="btn-return-title" class="btn-primary" type="button">
+            タイトルへ戻る（周回プレイ）
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         モーダル：好感度確認
+         ===================================== -->
+    <div id="modal-affection" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-affection-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-affection-title">💕 ナース好感度＆カルテ</h3>
+          <button class="modal-close" data-close-modal="modal-affection" type="button" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body" id="affection-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- =====================================
+         モーダル：会話履歴（バックログ）
+         ===================================== -->
+    <div id="modal-backlog" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-backlog-title">
+      <div class="modal-card modal-card-tall">
+        <div class="modal-header">
+          <h3 id="modal-backlog-title">📖 会話ログ</h3>
+          <button class="modal-close" data-close-modal="modal-backlog" type="button" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body backlog-list" id="backlog-list"></div>
+      </div>
+    </div>
+
+    <!-- =====================================
+         モーダル：あそびかた
+         ===================================== -->
+    <div id="modal-howto" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-howto-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-howto-title">🏥 あそびかた</h3>
+          <button class="modal-close" data-close-modal="modal-howto" type="button" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body howto-body">
+          <p><strong>1. 毎朝の担当ナースを選ぼう</strong><br />朝に選んだナースと昼の個別イベントが発生します（好感度 +5）。</p>
+          <p><strong>2. 会話と「活力サプリ」がカギ！</strong><br />昼イベントの会話選択肢や、ここぞの場面で使う<strong>活力サプリ（全4個）</strong>が勝敗を分けます。</p>
+          <ul>
+            <li><strong>💊 サプリ使用：</strong>好感度 +25 ／ バイタル +20（成功ルート！）</li>
+            <li><strong>💦 温存する：</strong>好感度 +5 ／ バイタル -15（ズッコケ展開…）</li>
+          </ul>
+          <p><strong>3. 目指せ全5種類のエンディング！</strong><br />バイタルが0になると即ゲームオーバー。7日間を乗り切って、推しナースのハッピーエンドや、3人全員と仲良くなる「ハーレム退院エンド」を目指そう！</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/scenario.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
